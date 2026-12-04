@@ -23,6 +23,7 @@ def main():
             break
 
         if opcion == '1':
+            estado = crear_estado_sistema()
             ejecutar_consulta(estado)
         elif opcion == '2':
             mostrar_memoria_trabajo(estado)

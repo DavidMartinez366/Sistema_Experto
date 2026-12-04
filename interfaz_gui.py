@@ -478,7 +478,7 @@ class PaginaResultados(ttk.Frame):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('Planificacíon de Hábitos Saludables')
+        self.title('Planificación de Hábitos Saludables')
         self.geometry('860x780')
         self.minsize(680, 580)
         self.configure(bg=BG)

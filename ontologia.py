@@ -14,6 +14,8 @@ ONTOLOGIA = {
         'pregunta': 'Peso actual en kg: ',
         'precondiciones': [],
         'valor_por_defecto': 70.0,
+        'minimo': 20.0,
+        'maximo': 300.0,
         'en_tamizaje_inicial': True,
     },
 
@@ -34,6 +36,8 @@ ONTOLOGIA = {
             {'tipo': 'comparacion', 'hecho': 'fuma_tabaco', 'operador': '==', 'valor': True}
         ],
         'valor_por_defecto': 0,
+        'minimo': 0,
+        'maximo': 700,
         'en_tamizaje_inicial': True,
     },
     'tabaco_ansia_intensa': {
@@ -94,6 +98,8 @@ ONTOLOGIA = {
             {'tipo': 'comparacion', 'hecho': 'consume_alcohol', 'operador': '==', 'valor': True}
         ],
         'valor_por_defecto': 0,
+        'minimo': 0,
+        'maximo': 30,
         'en_tamizaje_inicial': True,
     },
     'bebidas_semana': {
@@ -104,6 +110,8 @@ ONTOLOGIA = {
             {'tipo': 'comparacion', 'hecho': 'consume_alcohol', 'operador': '==', 'valor': True}
         ],
         'valor_por_defecto': 0,
+        'minimo': 0,
+        'maximo': 150,
         'en_tamizaje_inicial': True,
     },
     'alcohol_perdida_control': {
@@ -164,6 +172,8 @@ ONTOLOGIA = {
         'pregunta': 'Mililitros de agua simple al día en promedio (ej. 1500): ',
         'precondiciones': [],
         'valor_por_defecto': 1500.0,
+        'minimo': 0.0,
+        'maximo': 10000.0,
         'en_tamizaje_inicial': True,
     },
     'orina_oscura': {
@@ -196,13 +206,17 @@ ONTOLOGIA = {
         'pregunta': '¿Cuántas bebidas azucaradas (refrescos, jugos, tés dulces) toma al día?: ',
         'precondiciones': [],
         'valor_por_defecto': 0,
+        'minimo': 0,
+        'maximo': 30,
         'en_tamizaje_inicial': True,
     },
     'actividad_fisica_intensa': {
         'dominio': 'Hidratación',
         'tipo': 'bool',
         'pregunta': '¿Hace ejercicio intenso o trabaja en lugares muy calurosos? (s/n): ',
-        'precondiciones': [],
+        'precondiciones': [
+            {'tipo': 'comparacion', 'hecho': 'estado_hidratacion', 'operador': '!=', 'valor': 'Elevada'}
+        ],
         'valor_por_defecto': False,
         'en_tamizaje_inicial': False,
     },

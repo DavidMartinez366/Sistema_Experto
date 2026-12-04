@@ -19,6 +19,12 @@ def registrar_hecho(estado, clave, valor, origen, regla_id=None):
 
 
 def comparar_valores(izq, operador, der):
+    if isinstance(izq, bool) != isinstance(der, bool):
+        if operador == '==':
+            return False
+        if operador == '!=':
+            return True
+        return False
     if operador == '==':
         return izq == der
     if operador == '!=':
@@ -32,6 +38,10 @@ def comparar_valores(izq, operador, der):
     if operador == '<=':
         return izq <= der
     raise ValueError(f'Operador no soportado: {operador}')
+
+
+def _hecho_valido(mt, hecho):
+    return hecho in mt and mt[hecho]['origen'] not in ('no_cumplido', 'no_aplica')
 
 
 def extraer_hechos_condicion(condicion):
@@ -49,18 +59,18 @@ def evaluar_condicion(condicion, estado):
 
     if tipo == 'existe':
         hecho = condicion['hecho']
-        return hecho in mt and mt[hecho]['origen'] != 'no_cumplido'
+        return _hecho_valido(mt, hecho)
 
     if tipo == 'comparacion':
         hecho = condicion['hecho']
-        if hecho not in mt:
+        if not _hecho_valido(mt, hecho):
             return False
         return comparar_valores(mt[hecho]['valor'], condicion['operador'], condicion['valor'])
 
     if tipo == 'funcion_dominio':
         args = []
         for arg in condicion['argumentos']:
-            if arg not in mt:
+            if not _hecho_valido(mt, arg):
                 return False
             args.append(mt[arg]['valor'])
         resultado = FUNCIONES_DOMINIO[condicion['funcion']](*args)
@@ -99,14 +109,16 @@ def solicitar_hecho_usuario(clave_hecho, estado):
 
     for precond in info.get('precondiciones', []):
         for h_pre in extraer_hechos_condicion(precond):
-            if h_pre not in mt and h_pre in ONTOLOGIA:
-                solicitar_hecho_usuario(h_pre, estado)
+            if h_pre not in mt:
+                asegurar_hecho(h_pre, estado, [])
         if not evaluar_condicion(precond, estado):
             valor_def = info['valor_por_defecto']
             registrar_hecho(estado, clave_hecho, valor_def, 'no_aplica')
             return valor_def
 
     tipo = info['tipo']
+    minimo = info.get('minimo', 0)
+    maximo = info.get('maximo')
 
     preguntar = estado.get('preguntar')
     if preguntar is not None:
@@ -130,18 +142,24 @@ def solicitar_hecho_usuario(clave_hecho, estado):
         elif tipo == 'int':
             try:
                 valor = int(entrada)
-                if valor >= 0:
+                if valor >= minimo and (maximo is None or valor <= maximo):
                     break
-                print('Ingresa un número mayor o igual a 0.')
+                if maximo is not None:
+                    print(f'Ingresa un número entre {int(minimo)} y {int(maximo)}.')
+                else:
+                    print(f'Ingresa un número mayor o igual a {int(minimo)}.')
             except ValueError:
                 print('Ingresa un número entero válido.')
 
         elif tipo == 'float':
             try:
                 valor = float(entrada.replace(',', '.'))
-                if valor >= 0:
+                if valor >= minimo and (maximo is None or valor <= maximo):
                     break
-                print('Ingresa un valor mayor o igual a 0.')
+                if maximo is not None:
+                    print(f'Ingresa un valor entre {minimo:g} y {maximo:g}.')
+                else:
+                    print(f'Ingresa un valor mayor o igual a {minimo:g}.')
             except ValueError:
                 print('Ingresa un número válido (ej. 70.5).')
 

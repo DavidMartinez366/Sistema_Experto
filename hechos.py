@@ -8,6 +8,7 @@ HECHOS = {
     'limite_semanal_hombre': 14,
     'limite_semanal_mujer': 7,
     'sintomas_dependencia_alcohol': 2,
+    
      #Hidratación
     'requerimiento_ml_por_kg': 35,
     'ingesta_deficiente': 50,

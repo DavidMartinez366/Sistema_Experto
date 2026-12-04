@@ -1,5 +1,5 @@
 BASE_REGLAS = [
-    # Tabaquismo (Forward)
+    # Tabaquismo 
     {
         'id': 'R1',
         'nombre': 'Conteo de síntomas de dependencia de tabaco',
@@ -117,7 +117,7 @@ BASE_REGLAS = [
         'justificacion': 'Presenta menos de 2 criterios de dependencia.',
     },
 
-    # Alcoholismo (Forward)
+    # Alcoholismo 
     {
         'id': 'R7',
         'nombre': 'Conteo de síntomas de dependencia de alcohol',
@@ -349,7 +349,7 @@ BASE_REGLAS = [
         'justificacion': 'Presenta criterios de probable dependencia al alcohol.',
     },
 
-    # Hidratación (Forward)
+    # Hidratación 
     {
         'id': 'R19',
         'nombre': 'Cálculo de requerimiento hídrico y porcentaje de ingesta',
@@ -430,18 +430,18 @@ BASE_REGLAS = [
                 'tipo': 'funcion_dominio',
                 'funcion': 'contar_signos_deshidratacion',
                 'argumentos': ['orina_oscura', 'boca_seca_fatiga', 'mareos_cefalea'],
-                'operador': '>=',
+                'operador': '==',
                 'esperado': 1,
             },
         ],
         'conclusiones': [
             {'tipo': 'asignacion', 'hecho': 'signos_deshidratacion_activos', 'valor': True},
         ],
-        'justificacion': 'Ingesta de agua deficiente (<50%) acompañada de al menos 1 signo de deshidratación.',
+        'justificacion': 'Ingesta de agua deficiente (<50%) acompañada de 1 signo de deshidratación.',
     },
     {
         'id': 'R23',
-        'nombre': 'Sin signos relevantes de deshidratación (menos de 2 signos sin déficit severo)',
+        'nombre': 'Sin signos relevantes de deshidratación (1 signo aislado sin déficit severo)',
         'dominio': 'Hidratación',
         'modo': 'forward',
         'condiciones': [
@@ -453,15 +453,15 @@ BASE_REGLAS = [
                 'tipo': 'funcion_dominio',
                 'funcion': 'contar_signos_deshidratacion',
                 'argumentos': ['orina_oscura', 'boca_seca_fatiga', 'mareos_cefalea'],
-                'operador': '<',
-                'esperado': 2,
+                'operador': '==',
+                'esperado': 1,
             },
             {'tipo': 'comparacion', 'hecho': 'estado_hidratacion', 'operador': '!=', 'valor': 'Deficiente'},
         ],
         'conclusiones': [
             {'tipo': 'asignacion', 'hecho': 'signos_deshidratacion_activos', 'valor': False},
         ],
-        'justificacion': 'Menos de 2 signos clínicos y sin ingesta deficiente.',
+        'justificacion': 'Presenta solo 1 signo clínico aislado y sin ingesta deficiente.',
     },
     {
         'id': 'R24',
@@ -769,8 +769,8 @@ BASE_REGLAS = [
         'dominio': 'Hidratación',
         'modo': 'backward',
         'condiciones': [
-            {'tipo': 'comparacion', 'hecho': 'actividad_fisica_intensa', 'operador': '==', 'valor': True},
             {'tipo': 'comparacion', 'hecho': 'estado_hidratacion', 'operador': '!=', 'valor': 'Elevada'},
+            {'tipo': 'comparacion', 'hecho': 'actividad_fisica_intensa', 'operador': '==', 'valor': True},
         ],
         'conclusiones': [
             {'tipo': 'asignacion', 'hecho': 'Recomendar_Ajuste_Hidratacion_Actividad', 'valor': True}
@@ -802,5 +802,84 @@ BASE_REGLAS = [
             {'tipo': 'asignacion', 'hecho': 'Recomendar_Sustitucion_Bebidas_Azucaradas', 'valor': True}
         ],
         'justificacion': 'Consume 2 o más bebidas azucaradas al día.',
+    },
+    # Alcoholismo (Forward - casos negativos para completitud de memoria de trabajo)
+    {
+        'id': 'R46',
+        'nombre': 'Sin exceso semanal de alcohol en hombre',
+        'dominio': 'Alcoholismo',
+        'modo': 'forward',
+        'condiciones': [
+            {'tipo': 'comparacion', 'hecho': 'consume_alcohol', 'operador': '==', 'valor': True},
+            {'tipo': 'comparacion', 'hecho': 'sexo', 'operador': '==', 'valor': 'M'},
+            {
+                'tipo': 'funcion_dominio',
+                'funcion': 'exceso_semanal_hombre',
+                'argumentos': ['bebidas_semana'],
+                'operador': '==',
+                'esperado': False,
+            },
+        ],
+        'conclusiones': [
+            {'tipo': 'asignacion', 'hecho': 'exceso_semanal_alcohol', 'valor': False}
+        ],
+        'justificacion': 'No supera las 14 bebidas por semana en hombres.',
+    },
+    {
+        'id': 'R47',
+        'nombre': 'Sin exceso semanal de alcohol en mujer',
+        'dominio': 'Alcoholismo',
+        'modo': 'forward',
+        'condiciones': [
+            {'tipo': 'comparacion', 'hecho': 'consume_alcohol', 'operador': '==', 'valor': True},
+            {'tipo': 'comparacion', 'hecho': 'sexo', 'operador': '==', 'valor': 'F'},
+            {
+                'tipo': 'funcion_dominio',
+                'funcion': 'exceso_semanal_mujer',
+                'argumentos': ['bebidas_semana'],
+                'operador': '==',
+                'esperado': False,
+            },
+        ],
+        'conclusiones': [
+            {'tipo': 'asignacion', 'hecho': 'exceso_semanal_alcohol', 'valor': False}
+        ],
+        'justificacion': 'No supera las 7 bebidas por semana en mujeres.',
+    },
+    {
+        'id': 'R48',
+        'nombre': 'Sin dependencia establecida de alcohol',
+        'dominio': 'Alcoholismo',
+        'modo': 'forward',
+        'condiciones': [
+            {'tipo': 'comparacion', 'hecho': 'consume_alcohol', 'operador': '==', 'valor': True},
+            {
+                'tipo': 'funcion_dominio',
+                'funcion': 'dependencia_alcohol',
+                'argumentos': ['total_sintomas_alcohol'],
+                'operador': '==',
+                'esperado': False,
+            },
+        ],
+        'conclusiones': [
+            {'tipo': 'asignacion', 'hecho': 'probable_dependencia_alcohol', 'valor': False}
+        ],
+        'justificacion': 'Presenta menos de 2 criterios de dependencia al alcohol.',
+    },
+    {
+        'id': 'R49',
+        'nombre': 'Consumo no riesgoso de alcohol',
+        'dominio': 'Alcoholismo',
+        'modo': 'forward',
+        'condiciones': [
+            {'tipo': 'comparacion', 'hecho': 'consume_alcohol', 'operador': '==', 'valor': True},
+            {'tipo': 'comparacion', 'hecho': 'patron_binge_alcohol', 'operador': '==', 'valor': False},
+            {'tipo': 'comparacion', 'hecho': 'exceso_semanal_alcohol', 'operador': '==', 'valor': False},
+            {'tipo': 'comparacion', 'hecho': 'probable_dependencia_alcohol', 'operador': '==', 'valor': False},
+        ],
+        'conclusiones': [
+            {'tipo': 'asignacion', 'hecho': 'consumo_riesgoso_alcohol', 'valor': False}
+        ],
+        'justificacion': 'Consumidor sin atracón, sin exceso semanal y sin probable dependencia.',
     },
 ]
